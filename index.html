@@ -3,235 +3,502 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>BRAND — MiniApp</title>
+<title>KUDLIM — MiniApp</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#0d0d0f;
-    --fg:#f4f1ea;
-    --muted:#8a8780;
-    --accent:#e8ff4d;
-    --card:#161618;
-    --radius:22px;
+    --bg:#080809;
+    --bg-2:#101012;
+    --ink:#e8e4da;
+    --muted:#7d7a73;
+    --ash:#2a2a2e;
+    --blood:#8f1d1d;
+    --blood-dim:#5c1414;
+    --stroke:rgba(232,228,218,.12);
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --ease:cubic-bezier(.2,.8,.2,1);
   }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  html,body{background:var(--bg);color:var(--fg);font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;overflow-x:hidden}
-  body{padding-top:var(--safe-top);padding-bottom:calc(84px + var(--safe-bottom))}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);color:var(--ink);
+    font-family:'Inter',system-ui,sans-serif;
+    overflow-x:hidden;
+    padding-top:var(--safe-top);
+    padding-bottom:calc(100px + var(--safe-bottom));
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--blood);color:var(--ink)}
+
+  /* зерно + виньетка + бетонная текстура */
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:998;
+    background:radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,.65) 100%);
+  }
+  body::after{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:999;
+    opacity:.11;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
 
   /* ===== HERO ===== */
   .hero{
-    min-height:88vh;display:flex;flex-direction:column;justify-content:flex-end;
-    padding:28px 20px 36px;position:relative;overflow:hidden;
+    position:relative;min-height:94vh;
+    display:flex;flex-direction:column;justify-content:flex-end;
+    padding:28px 20px 44px;overflow:hidden;
   }
-  .hero::before{
-    content:"";position:absolute;inset:0;
+  .hero-bg{
+    position:absolute;inset:0;z-index:0;
     background:
-      radial-gradient(120% 80% at 80% 0%, rgba(232,255,77,.18), transparent 55%),
-      radial-gradient(90% 70% at 10% 100%, rgba(120,90,255,.22), transparent 60%);
-    animation:drift 12s ease-in-out infinite alternate;
+      radial-gradient(65% 45% at 50% 5%, rgba(232,228,218,.06), transparent 60%),
+      radial-gradient(80% 55% at 50% 105%, rgba(143,29,29,.22), transparent 65%),
+      linear-gradient(180deg,#080809,#0a0a0c);
   }
-  @keyframes drift{to{transform:translate3d(-4%,3%,0) scale(1.06)}}
+  /* бетонные царапины */
+  .scratches{
+    position:absolute;inset:0;z-index:0;opacity:.5;
+    background:
+      repeating-linear-gradient(91deg, transparent 0 46px, rgba(232,228,218,.035) 46px 47px, transparent 47px 140px),
+      repeating-linear-gradient(89deg, transparent 0 80px, rgba(232,228,218,.025) 80px 81px, transparent 81px 230px);
+  }
   .hero > *{position:relative;z-index:1}
+
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:auto}
+  .brand-logo{display:flex;align-items:center;gap:10px}
+  .brand-logo svg{height:34px;width:auto;display:block;filter:drop-shadow(0 0 12px rgba(143,29,29,.45))}
+  .brand-logo .sub{
+    font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.24em;
+    text-transform:uppercase;color:var(--muted);line-height:1.5;
+  }
+  .brand-logo .sub b{color:var(--ink);font-weight:700}
+
+  .status{
+    display:flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;
+    font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);
+    border:1px solid var(--stroke);padding:8px 12px;
+    background:rgba(255,255,255,.02);
+    clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px);
+  }
+  .status i{
+    width:6px;height:6px;background:var(--blood);border-radius:50%;
+    box-shadow:0 0 10px var(--blood);animation:pulse 1.6s infinite;
+  }
+  @keyframes pulse{50%{opacity:.25}}
+
   .eyebrow{
-    font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--muted);
-    margin-bottom:18px;display:flex;align-items:center;gap:10px;
+    font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.3em;
+    text-transform:uppercase;color:var(--muted);margin-bottom:18px;
+    display:flex;align-items:center;gap:10px;
   }
-  .eyebrow::before{content:"";width:28px;height:1px;background:var(--accent)}
-  h1{
-    font-size:clamp(46px,15vw,84px);line-height:.92;font-weight:800;
+  .eyebrow::before{content:"▚";color:var(--blood);font-size:12px}
+
+  .hero-title{position:relative}
+  .hero-title h1{
+    font-family:'Unbounded',sans-serif;font-weight:900;
+    font-size:clamp(44px,15vw,86px);line-height:.9;
     letter-spacing:-.04em;text-transform:uppercase;
+    position:relative;display:inline-block;
   }
-  h1 .outline{
-    -webkit-text-stroke:1.5px var(--fg);color:transparent;
+  .hero-title h1 .line{display:block}
+  .hero-title h1 .stroke{-webkit-text-stroke:1.5px var(--ink);color:transparent}
+  .hero-title h1 .blood{color:var(--blood)}
+  .drip{
+    display:block;width:100%;height:26px;margin-top:-6px;
+    color:var(--ink);opacity:.85;
   }
-  .hero p{margin-top:22px;color:var(--muted);font-size:16px;line-height:1.55;max-width:340px}
-  .hero-cta{margin-top:28px;display:flex;gap:12px;flex-wrap:wrap}
+  .drip .drop{fill:var(--blood)}
 
+  .hero p{
+    margin-top:20px;color:var(--muted);font-size:15px;line-height:1.65;
+    max-width:340px;
+  }
+  .hero-cta{margin-top:26px;display:flex;gap:12px;flex-wrap:wrap}
+
+  /* ===== КНОПКИ ===== */
   .btn{
-    border:none;border-radius:100px;padding:16px 28px;font-size:15px;font-weight:600;
-    cursor:pointer;transition:transform .18s ease, opacity .18s ease;
-    font-family:inherit;
+    position:relative;border:none;padding:16px 26px;
+    font-family:'Unbounded',sans-serif;font-size:13px;font-weight:700;
+    letter-spacing:.02em;text-transform:uppercase;cursor:pointer;
+    transition:transform .2s var(--ease), background .25s, color .25s;
+    clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);
   }
-  .btn:active{transform:scale(.96)}
-  .btn-primary{background:var(--accent);color:#0d0d0f}
-  .btn-ghost{background:transparent;color:var(--fg);border:1px solid rgba(244,241,234,.25)}
+  .btn:active{transform:scale(.95)}
+  .btn-primary{background:var(--ink);color:#080809}
+  .btn-primary:hover{background:#fff}
+  .btn-ghost{
+    background:rgba(232,228,218,.04);color:var(--ink);
+    box-shadow:inset 0 0 0 1px var(--stroke);
+  }
+  .btn-ghost:hover{background:rgba(232,228,218,.08)}
+  .btn-blood{background:var(--blood);color:var(--ink)}
+  .btn-blood:hover{background:#a82323}
 
-  /* ===== SECTIONS ===== */
-  section{padding:56px 20px 8px}
-  .section-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:26px}
-  .section-head h2{font-size:26px;font-weight:700;letter-spacing:-.02em}
-  .section-head span{font-size:12px;color:var(--muted);letter-spacing:.18em;text-transform:uppercase}
+  /* ===== СЕКЦИИ ===== */
+  section{padding:64px 20px 8px}
+  .section-head{
+    display:flex;align-items:flex-end;justify-content:space-between;
+    margin-bottom:26px;gap:16px;
+  }
+  .section-head h2{
+    font-family:'Unbounded',sans-serif;font-size:24px;font-weight:900;
+    letter-spacing:-.03em;line-height:1;text-transform:uppercase;
+  }
+  .section-head h2 em{font-style:normal;color:var(--blood)}
+  .section-head span{
+    font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);
+    letter-spacing:.2em;text-transform:uppercase;white-space:nowrap;
+  }
 
-  /* ===== LOOKBOOK GRID ===== */
-  .lookbook{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  /* ===== MARQUEE ===== */
+  .marquee{
+    border-top:1px solid var(--stroke);border-bottom:1px solid var(--stroke);
+    padding:16px 0;margin:52px 0 0;overflow:hidden;
+    background:#0a0a0c;
+  }
+  .marquee-track{
+    display:flex;gap:38px;width:max-content;
+    animation:scroll 20s linear infinite;
+    font-family:'Unbounded',sans-serif;font-size:13px;font-weight:700;
+    letter-spacing:.12em;text-transform:uppercase;color:var(--ink);
+    white-space:nowrap;
+  }
+  .marquee-track b{color:var(--blood);font-weight:700}
+  @keyframes scroll{to{transform:translateX(-50%)}}
+
+  /* ===== ЛУКБУК ===== */
+  .lookbook{
+    display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;
+    padding:4px 20px 18px;margin:0 -20px;scrollbar-width:none;
+  }
+  .lookbook::-webkit-scrollbar{display:none}
   .look{
-    border-radius:var(--radius);overflow:hidden;position:relative;
-    aspect-ratio:3/4;background:var(--card);
-    opacity:0;transform:translateY(24px);
-    transition:opacity .6s ease, transform .6s cubic-bezier(.2,.8,.2,1);
+    flex:0 0 72%;scroll-snap-align:start;position:relative;
+    aspect-ratio:3/4.1;background:var(--bg-2);
+    opacity:0;transform:translateY(30px) scale(.97);
+    transition:opacity .7s var(--ease), transform .7s var(--ease);
+    border:1px solid var(--stroke);
+    clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%);
+    overflow:hidden;
   }
   .look.in{opacity:1;transform:none}
-  .look:nth-child(3n){aspect-ratio:3/4.6}
-  .look img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .7s ease}
-  .look:active img{transform:scale(1.06)}
+  .look img{width:100%;height:100%;object-fit:cover;display:block;
+    filter:grayscale(1) contrast(1.2) brightness(.9);
+    transition:transform .9s var(--ease), filter .4s}
+  .look:active img{transform:scale(1.08);filter:grayscale(.2) contrast(1.1)}
+  .look .shade{position:absolute;inset:0;
+    background:linear-gradient(180deg,transparent 40%,rgba(8,8,9,.94))}
   .look .tag{
-    position:absolute;left:12px;bottom:12px;background:rgba(13,13,15,.72);
-    backdrop-filter:blur(10px);padding:8px 14px;border-radius:100px;
-    font-size:12px;font-weight:600;letter-spacing:.02em;
+    position:absolute;left:14px;bottom:14px;font-family:'Unbounded',sans-serif;
+    font-size:13px;font-weight:700;letter-spacing:-.01em;
   }
   .look .price{
-    position:absolute;right:12px;top:12px;background:var(--accent);color:#0d0d0f;
-    padding:6px 12px;border-radius:100px;font-size:12px;font-weight:700;
+    position:absolute;right:12px;top:12px;background:var(--ink);color:#080809;
+    padding:6px 11px;font-family:'JetBrains Mono',monospace;
+    font-size:11px;font-weight:700;
+    clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px);
+  }
+  .look .idx{
+    position:absolute;left:14px;top:14px;font-family:'JetBrains Mono',monospace;
+    font-size:11px;color:rgba(232,228,218,.65);letter-spacing:.1em;
+  }
+  .look .cross{
+    position:absolute;right:12px;bottom:12px;width:16px;height:16px;
+    stroke:var(--blood);opacity:.9;
   }
 
-  /* ===== ABOUT ===== */
+  /* ===== ABOUT + МАСКОТ ===== */
   .about-card{
-    background:var(--card);border-radius:var(--radius);padding:28px 24px;
-    border:1px solid rgba(244,241,234,.07);
+    background:#0c0c0e;border:1px solid var(--stroke);
+    padding:28px 24px 22px;position:relative;overflow:hidden;
+    clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,20px 100%,0 calc(100% - 20px));
   }
-  .about-card p{color:var(--muted);font-size:15.5px;line-height:1.65}
-  .about-card p + p{margin-top:14px}
-  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:26px}
-  .stat{text-align:center}
-  .stat b{display:block;font-size:28px;font-weight:800;color:var(--accent);letter-spacing:-.03em}
-  .stat small{font-size:11px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+  .about-card::before{
+    content:"";position:absolute;top:-40%;right:-20%;width:240px;height:240px;
+    background:radial-gradient(circle,rgba(143,29,29,.22),transparent 70%);pointer-events:none;
+  }
+  .about-card p{color:var(--muted);font-size:15px;line-height:1.7;position:relative}
+  .about-card p + p{margin-top:12px}
+  .about-card p strong{color:var(--ink);font-weight:600}
+
+  .mascot-row{display:flex;align-items:center;gap:16px;margin-top:22px;
+    padding-top:20px;border-top:1px solid var(--stroke)}
+  .mascot{width:64px;height:110px;flex:0 0 auto}
+  .mascot svg{width:100%;height:100%;display:block;overflow:visible}
+  .mascot-figure{
+    stroke:var(--ink);stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round;
+    filter:drop-shadow(0 0 8px rgba(143,29,29,.45));
+    animation:float 4s ease-in-out infinite;
+  }
+  @keyframes float{50%{transform:translateY(-5px)}}
+  .mascot-caption{
+    font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.2em;
+    text-transform:uppercase;color:var(--muted);line-height:1.7;
+  }
+  .mascot-caption b{color:var(--ink);font-weight:700;display:block;margin-bottom:4px;font-size:11px}
+
+  .stats{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px;
+  }
+  .stat{
+    border:1px solid var(--stroke);padding:14px 10px;text-align:center;
+    clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px);
+    background:rgba(255,255,255,.02);
+  }
+  .stat b{display:block;font-family:'Unbounded',sans-serif;font-size:22px;
+    font-weight:900;color:var(--ink);letter-spacing:-.03em;line-height:1}
+  .stat small{display:block;margin-top:7px;font-family:'JetBrains Mono',monospace;
+    font-size:8.5px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;line-height:1.4}
 
   /* ===== SIZES ===== */
-  .size-table{width:100%;border-collapse:collapse;font-size:14px}
-  .size-table th,.size-table td{padding:14px 10px;text-align:left;border-bottom:1px solid rgba(244,241,234,.08)}
-  .size-table th{color:var(--muted);font-weight:500;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
-  .size-table td:first-child{font-weight:700;color:var(--accent)}
+  .size-wrap{
+    background:#0c0c0e;border:1px solid var(--stroke);padding:6px 18px;
+    clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px));
+  }
+  .size-table{width:100%;border-collapse:collapse;font-size:13.5px}
+  .size-table th,.size-table td{padding:14px 6px;text-align:left}
+  .size-table tr + tr th,.size-table tr + tr td{border-top:1px solid var(--stroke)}
+  .size-table th{font-family:'JetBrains Mono',monospace;color:var(--muted);
+    font-weight:500;font-size:10px;letter-spacing:.12em;text-transform:uppercase}
+  .size-table td:first-child{font-family:'Unbounded',sans-serif;font-weight:900;
+    color:var(--ink);font-size:13px}
 
   /* ===== CONTACT ===== */
   .contact-card{
-    background:linear-gradient(135deg,#1c1c20,#121214);
-    border-radius:var(--radius);padding:30px 24px;text-align:center;
-    border:1px solid rgba(232,255,77,.15);
+    background:#0d0d0f;border:1px solid rgba(143,29,29,.45);
+    padding:34px 24px;text-align:center;position:relative;overflow:hidden;
+    clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,22px 100%,0 calc(100% - 22px));
   }
-  .contact-card h3{font-size:22px;margin-bottom:10px;letter-spacing:-.02em}
-  .contact-card p{color:var(--muted);font-size:14.5px;line-height:1.6;margin-bottom:22px}
-  .contact-card .btn{width:100%}
+  .contact-card::before{
+    content:"";position:absolute;inset:-40%;
+    background:conic-gradient(from 180deg,transparent,rgba(143,29,29,.16),transparent 55%);
+    animation:spin 10s linear infinite;pointer-events:none;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .contact-card h3{
+    font-family:'Unbounded',sans-serif;font-size:22px;font-weight:900;
+    letter-spacing:-.02em;margin-bottom:10px;position:relative;text-transform:uppercase;
+  }
+  .contact-card p{color:var(--muted);font-size:14.5px;line-height:1.65;
+    margin-bottom:22px;position:relative}
+  .contact-card .btn{width:100%;position:relative}
 
-  /* ===== BOTTOM NAV ===== */
+  /* ===== NAV ===== */
   nav{
-    position:fixed;left:12px;right:12px;bottom:calc(12px + var(--safe-bottom));
-    background:rgba(22,22,24,.86);backdrop-filter:blur(18px);
-    border:1px solid rgba(244,241,234,.09);border-radius:100px;
-    display:flex;justify-content:space-around;padding:10px 6px;z-index:50;
+    position:fixed;left:14px;right:14px;bottom:calc(14px + var(--safe-bottom));
+    background:rgba(12,12,14,.92);backdrop-filter:blur(18px);
+    border:1px solid var(--stroke);
+    display:flex;justify-content:space-around;padding:8px;z-index:50;
+    clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);
   }
   nav button{
-    background:none;border:none;color:var(--muted);font-family:inherit;
-    font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;
-    padding:8px 14px;border-radius:100px;cursor:pointer;transition:color .2s, background .2s;
+    background:none;border:none;color:var(--muted);
+    font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;
+    letter-spacing:.08em;text-transform:uppercase;
+    padding:11px 12px;cursor:pointer;transition:color .25s, background .25s;
+    clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px);
   }
-  nav button.active{color:#0d0d0f;background:var(--accent)}
+  nav button.active{color:var(--ink);background:var(--blood-dim)}
+
+  /* ===== REVEAL ===== */
+  .reveal{opacity:0;transform:translateY(26px);
+    transition:opacity .8s var(--ease), transform .8s var(--ease)}
+  .reveal.in{opacity:1;transform:none}
+
+  @media(min-width:720px){
+    body{max-width:560px;margin:0 auto;border-left:1px solid var(--stroke);border-right:1px solid var(--stroke)}
+    nav{max-width:530px;margin:0 auto;left:0;right:0}
+    .look{flex:0 0 44%}
+  }
 </style>
 </head>
 <body>
 
 <!-- HERO -->
-<header class="hero">
-  <div class="eyebrow">New Drop · SS26</div>
-  <h1>ТВОЙ<br><span class="outline">БРЕНД</span><br>ОДЕЖДЫ</h1>
-  <p>Одежда, которая говорит за тебя. Лимитированные коллекции, честные материалы, крой, который держит форму.</p>
+<header class="hero" id="hero">
+  <div class="hero-bg"></div>
+  <div class="scratches"></div>
+
+  <div class="topbar">
+    <div class="brand-logo">
+      <svg viewBox="0 0 240 70" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="KUDLIM">
+        <g fill="#e8e4da">
+          <path d="M8 14 L20 10 L18 58 L6 62 Z"/>
+          <path d="M20 34 L38 12 L44 18 L26 40 Z"/>
+          <path d="M20 40 L44 58 L36 64 L20 50 Z"/>
+          <path d="M52 12 L64 10 L63 48 C63 56 58 60 50 60 C43 60 40 55 40 47 L41 12 L53 10 Z"/>
+          <path d="M74 12 L92 8 C104 8 110 18 110 34 C110 50 102 60 90 60 L74 60 Z M84 20 L84 52 L90 52 C96 52 99 46 99 34 C99 22 95 18 90 18 Z"/>
+          <path d="M120 10 L132 8 L130 50 L150 52 L150 62 L118 62 Z"/>
+          <path d="M160 10 L172 8 L170 60 L158 62 Z"/>
+          <path d="M182 12 L194 8 L202 38 L210 8 L222 10 L220 60 L208 62 L210 30 L202 56 L196 56 L188 30 L186 62 L178 60 Z"/>
+        </g>
+        <path d="M92 62 C92 66 90 68 90 72 C90 75 94 75 94 72 C94 68 94 66 94 62 Z" fill="#8f1d1d"/>
+        <circle cx="72" cy="8" r="2.4" fill="#e8e4da"/>
+        <circle cx="140" cy="6" r="2" fill="#e8e4da"/>
+      </svg>
+      <div class="sub">STREETWEAR<br><b>EST. 2024</b></div>
+    </div>
+    <div class="status"><i></i>Drop live</div>
+  </div>
+
+  <div class="eyebrow">Limited Drop · SS26</div>
+  <div class="hero-title">
+    <h1>
+      <span class="line">KUD<span class="blood">LIM</span></span>
+      <span class="line stroke">STREET</span>
+    </h1>
+    <svg class="drip" viewBox="0 0 300 26" preserveAspectRatio="none" fill="currentColor">
+      <path d="M0 0 H300 V8 C280 8 278 22 270 22 C262 22 262 8 250 8 H200 C196 8 196 20 190 20 C184 20 184 8 176 8 H120 C116 8 116 26 110 26 C104 26 104 8 96 8 H40 C36 8 36 18 30 18 C24 18 24 8 18 8 H0 Z"/>
+    </svg>
+  </div>
+  <p>Подпольный streetwear без компромиссов. Рваные формы, плотный хлопок, лимит по 30 штук на дроп.</p>
   <div class="hero-cta">
-    <button class="btn btn-primary" onclick="scrollToSection('lookbook')">Смотреть лукбук</button>
+    <button class="btn btn-primary" onclick="scrollToSection('lookbook')">Смотреть дроп</button>
     <button class="btn btn-ghost" onclick="scrollToSection('about')">О бренде</button>
   </div>
 </header>
 
+<!-- MARQUEE -->
+<div class="marquee">
+  <div class="marquee-track">
+    <span>LIMITED DROP</span><b>✕</b>
+    <span>NO MASS MARKET</span><b>✕</b>
+    <span>HANDMADE</span><b>✕</b>
+    <span>SS26</span><b>✕</b>
+    <span>LIMITED DROP</span><b>✕</b>
+    <span>NO MASS MARKET</span><b>✕</b>
+    <span>HANDMADE</span><b>✕</b>
+    <span>SS26</span><b>✕</b>
+  </div>
+</div>
+
 <!-- LOOKBOOK -->
 <section id="lookbook">
-  <div class="section-head">
-    <h2>Лукбук</h2>
-    <span>SS26</span>
+  <div class="section-head reveal">
+    <h2>Лук<em>бук</em></h2>
+    <span>SS26 · 06</span>
   </div>
   <div class="lookbook" id="lookbookGrid"></div>
 </section>
 
 <!-- ABOUT -->
 <section id="about">
-  <div class="section-head">
-    <h2>О бренде</h2>
+  <div class="section-head reveal">
+    <h2>О <em>бренде</em></h2>
     <span>Наша ДНК</span>
   </div>
-  <div class="about-card">
-    <p>Мы создаём одежду для тех, кто не боится быть собой. Каждая коллекция — это ограниченный тираж, ручная работа и внимание к деталям.</p>
-    <p>Никаких масс-маркетов и компромиссов: только плотные ткани, продуманный крой и честная цена.</p>
+  <div class="about-card reveal">
+    <p>Мы делаем одежду для тех, кто идёт против системы. <strong>Каждый дроп — ограниченный тираж</strong>, ручная работа и рваные формы.</p>
+    <p>Никаких масс-маркетов: только плотные ткани, продуманный крой и честная цена.</p>
+
+    <div class="mascot-row">
+      <div class="mascot">
+        <svg viewBox="0 0 80 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <g class="mascot-figure">
+            <path d="M40 6 L58 26 L40 46 L22 26 Z"/>
+            <path d="M40 6 L40 46"/>
+            <path d="M22 26 L58 26"/>
+            <path d="M31 16 L40 26 L49 16"/>
+            <path d="M31 36 L40 26 L49 36"/>
+            <path d="M40 46 L40 62"/>
+            <path d="M40 62 L22 78"/>
+            <path d="M40 62 L58 78"/>
+            <path d="M40 62 L40 92"/>
+            <path d="M40 92 L26 126"/>
+            <path d="M40 92 L54 126"/>
+          </g>
+        </svg>
+      </div>
+      <div class="mascot-caption">
+        <b>KUDLIM</b>
+        Подпольный streetwear. Только свои.
+      </div>
+    </div>
+
     <div class="stats">
-      <div class="stat"><b>100%</b><small>Локальное производство</small></div>
-      <div class="stat"><b>50+</b><small>Моделей в каталоге</small></div>
-      <div class="stat"><b>4.9</b><small>Средняя оценка</small></div>
+      <div class="stat"><b>30</b><small>Штук на дроп</small></div>
+      <div class="stat"><b>100%</b><small>Хлопок</small></div>
+      <div class="stat"><b>4.9</b><small>Оценка</small></div>
     </div>
   </div>
 </section>
 
 <!-- SIZES -->
 <section id="sizes">
-  <div class="section-head">
-    <h2>Размерная сетка</h2>
+  <div class="section-head reveal">
+    <h2>Размер<em>ная сетка</em></h2>
     <span>cm</span>
   </div>
-  <table class="size-table">
-    <tr><th>Размер</th><th>Грудь</th><th>Талия</th><th>Длина</th></tr>
-    <tr><td>S</td><td>88–92</td><td>72–76</td><td>68</td></tr>
-    <tr><td>M</td><td>92–96</td><td>76–80</td><td>70</td></tr>
-    <tr><td>L</td><td>96–102</td><td>80–86</td><td>72</td></tr>
-    <tr><td>XL</td><td>102–108</td><td>86–92</td><td>74</td></tr>
-  </table>
+  <div class="size-wrap reveal">
+    <table class="size-table">
+      <tr><th>Размер</th><th>Грудь</th><th>Талия</th><th>Длина</th></tr>
+      <tr><td>S</td><td>88–92</td><td>72–76</td><td>68</td></tr>
+      <tr><td>M</td><td>92–96</td><td>76–80</td><td>70</td></tr>
+      <tr><td>L</td><td>96–102</td><td>80–86</td><td>72</td></tr>
+      <tr><td>XL</td><td>102–108</td><td>86–92</td><td>74</td></tr>
+    </table>
+  </div>
 </section>
 
 <!-- CONTACT -->
 <section id="contact">
-  <div class="contact-card">
+  <div class="contact-card reveal">
     <h3>Есть вопрос?</h3>
     <p>Напиши нам в Telegram — ответим в течение 15 минут и поможем с выбором.</p>
-    <button class="btn btn-primary" onclick="contactUs()">Написать в Telegram</button>
+    <button class="btn btn-blood" onclick="contactUs()">Написать в Telegram</button>
   </div>
 </section>
 
-<!-- BOTTOM NAV -->
+<!-- NAV -->
 <nav>
   <button class="active" data-target="hero" onclick="scrollToSection('hero')">Главная</button>
-  <button data-target="lookbook" onclick="scrollToSection('lookbook')">Лукбук</button>
+  <button data-target="lookbook" onclick="scrollToSection('lookbook')">Дроп</button>
   <button data-target="about" onclick="scrollToSection('about')">Бренд</button>
   <button data-target="contact" onclick="scrollToSection('contact')">Связь</button>
 </nav>
 
 <script>
   const tg = window.Telegram?.WebApp;
-  if (tg) { tg.ready(); tg.expand(); tg.setHeaderColor?.('#0d0d0f'); tg.setBackgroundColor?.('#0d0d0f'); }
+  if (tg) {
+    tg.ready(); tg.expand();
+    tg.setHeaderColor?.('#080809');
+    tg.setBackgroundColor?.('#080809');
+  }
 
-  // Плейсхолдеры лукбука — замени на свои фото
   const looks = [
-    { img:'https://images.unsplash.com/photo-1523381210434-271e8be1f52b?w=600&q=80', tag:'Oversize Tee', price:'4 900 ₽' },
-    { img:'https://images.unsplash.com/photo-1551028719-00167b16eac5?w=600&q=80', tag:'Cargo Pants', price:'7 500 ₽' },
-    { img:'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=600&q=80', tag:'Bomber', price:'11 200 ₽' },
-    { img:'https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=600&q=80', tag:'Hoodie', price:'6 800 ₽' },
-    { img:'https://images.unsplash.com/photo-1542272604-787c3835535d?w=600&q=80', tag:'Denim', price:'8 900 ₽' },
-    { img:'https://images.unsplash.com/photo-1503341504253-dff4815485f1?w=600&q=80', tag:'Jacket', price:'13 400 ₽' },
+    { img:'https://images.unsplash.com/photo-1523381210434-271e8be1f52b?w=800&q=80', tag:'Oversize Tee', price:'4 900 ₽' },
+    { img:'https://images.unsplash.com/photo-1551028719-00167b16eac5?w=800&q=80', tag:'Cargo Pants', price:'7 500 ₽' },
+    { img:'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=800&q=80', tag:'Bomber', price:'11 200 ₽' },
+    { img:'https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=800&q=80', tag:'Hoodie', price:'6 800 ₽' },
+    { img:'https://images.unsplash.com/photo-1542272604-787c3835535d?w=800&q=80', tag:'Denim', price:'8 900 ₽' },
+    { img:'https://images.unsplash.com/photo-1503341504253-dff4815485f1?w=800&q=80', tag:'Jacket', price:'13 400 ₽' },
   ];
 
   const grid = document.getElementById('lookbookGrid');
   looks.forEach((l, i) => {
     const el = document.createElement('div');
     el.className = 'look';
-    el.style.transitionDelay = (i * 60) + 'ms';
-    el.innerHTML = `<img src="${l.img}" alt="${l.tag}" loading="lazy">
+    el.style.transitionDelay = (i * 70) + 'ms';
+    el.innerHTML = `
+      <img src="${l.img}" alt="${l.tag}" loading="lazy">
+      <div class="shade"></div>
+      <span class="idx">0${i+1}</span>
       <span class="price">${l.price}</span>
-      <span class="tag">${l.tag}</span>`;
+      <span class="tag">${l.tag}</span>
+      <svg class="cross" viewBox="0 0 16 16" fill="none" stroke-width="1.5">
+        <path d="M1 1 L15 15 M15 1 L1 15"/>
+      </svg>`;
     grid.appendChild(el);
   });
 
-  // Появление при скролле
   const io = new IntersectionObserver(entries => {
     entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
-  }, { threshold: .15 });
-  document.querySelectorAll('.look').forEach(el => io.observe(el));
+  }, { threshold: .12, rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('.look, .reveal').forEach(el => io.observe(el));
 
-  // Навигация
   function scrollToSection(id) {
     const el = id === 'hero' ? document.body : document.getElementById(id);
     el.scrollIntoView({ behavior:'smooth', block:'start' });
@@ -240,26 +507,21 @@
     });
   }
 
-  // Подсветка активной вкладки при скролле
   const sections = ['hero','lookbook','about','contact'];
   window.addEventListener('scroll', () => {
     let current = 'hero';
     sections.forEach(id => {
       const el = id === 'hero' ? document.body : document.getElementById(id);
-      if (el && el.getBoundingClientRect().top <= 120) current = id;
+      if (el && el.getBoundingClientRect().top <= 140) current = id;
     });
     document.querySelectorAll('nav button').forEach(b => {
       b.classList.toggle('active', b.dataset.target === current);
     });
   }, { passive:true });
 
-  // Связь через Telegram (замени на свой username)
   function contactUs() {
-    if (tg) {
-      tg.openTelegramLink('https://t.me/your_brand_username');
-    } else {
-      window.open('https://t.me/your_brand_username','_blank');
-    }
+    if (tg) tg.openTelegramLink('https://t.me/your_brand_username');
+    else window.open('https://t.me/your_brand_username','_blank');
   }
 </script>
 </body>
